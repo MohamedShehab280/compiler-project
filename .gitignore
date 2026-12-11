@@ -6,6 +6,9 @@ build/
 Lexer.java
 LexerConstants.java
 LexerTokenManager.java
+Parser.java
+ParserConstants.java
+ParserTokenManager.java
 ParseException.java
 SimpleCharStream.java
 Token.java

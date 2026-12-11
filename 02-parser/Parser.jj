@@ -1,0 +1,166 @@
+options {
+    STATIC = false;
+    COMMON_TOKEN_ACTION = true;
+}
+
+PARSER_BEGIN(Parser)
+import java.util.*;
+
+public class Parser {
+
+    public static SymbolTable table = new SymbolTable();
+
+    public static void main(String[] args) throws Exception {
+        if (args.length == 0) { System.out.println("usage:  java Parser <file>"); return; }
+        Parser p = new Parser(new java.io.FileInputStream(args[0]));
+        try {
+            p.CompilationUnit();
+            System.out.println("Parsing successful!");
+            System.out.println();
+            table.print();
+        } catch (ParseException e) {
+            System.out.println("Error: " + e.getMessage());
+            System.exit(1);
+        } catch (TokenMgrError e) {
+            System.out.println("Error: " + e.getMessage());
+            System.exit(1);
+        }
+    }
+
+    /* ready for you. do not change it. */
+    public static class SymbolTable {
+
+        private static final Set<String> KEYWORDS = new HashSet<String>(Arrays.asList(
+            "int", "float", "String", "if", "else", "while", "for", "do",
+            "return", "class", "new", "void", "public", "private",
+            "protected", "static", "import", "package", "extends",
+            "implements", "System.out.println"));
+
+        private static final Set<String> OPERATORS = new HashSet<String>(Arrays.asList(
+            "=", "+", "-", "*", "/", "++", "--", "+=", "-=", "*=", "/=",
+            ">", "<", ">=", "<=", "==", "!="));
+
+        private static final Set<String> SPECIALS = new HashSet<String>(Arrays.asList(
+            ";", ",", ".", ":", "(", ")", "{", "}"));
+
+        private Map<String, List<Integer>> keywords  = new LinkedHashMap<String, List<Integer>>();
+        private Map<String, List<Integer>> ids       = new LinkedHashMap<String, List<Integer>>();
+        private Map<String, List<Integer>> operators = new LinkedHashMap<String, List<Integer>>();
+        private Map<String, List<Integer>> numbers   = new LinkedHashMap<String, List<Integer>>();
+        private Map<String, List<Integer>> strings   = new LinkedHashMap<String, List<Integer>>();
+        private Map<String, List<Integer>> specials  = new LinkedHashMap<String, List<Integer>>();
+        private Map<String, List<Integer>> comments  = new LinkedHashMap<String, List<Integer>>();
+
+        public void add(Token t) {
+            for (Token c = t.specialToken; c != null; c = c.specialToken) {
+                put(comments, c.image.trim(), c.beginLine);
+            }
+            classify(t.image, t.beginLine);
+        }
+
+        private void classify(String s, int n) {
+            if (s == null || s.length() == 0) return;
+            if      (KEYWORDS.contains(s))              put(keywords,  s, n);
+            else if (OPERATORS.contains(s))             put(operators, s, n);
+            else if (SPECIALS.contains(s))              put(specials,  s, n);
+            else if (s.matches("\\d+(\\.\\d+)?([eE][-+]?\\d+)?")) put(numbers, s, n);
+            else if (s.startsWith("\"") && s.endsWith("\"")) put(strings, s, n);
+            else if (s.matches("[a-zA-Z_][a-zA-Z0-9_]*"))  put(ids, s, n);
+        }
+
+        private void put(Map<String, List<Integer>> m, String key, int line) {
+            List<Integer> lines = m.get(key);
+            if (lines == null) { lines = new ArrayList<Integer>(); m.put(key, lines); }
+            lines.add(line);
+        }
+
+        public void print() {
+            section("KEYWORDS",            keywords);
+            section("IDENTIFIERS",         ids);
+            section("OPERATORS",           operators);
+            section("NUMERIC CONSTANTS",   numbers);
+            section("CHARACTER CONSTANTS", strings);
+            section("SPECIAL CHARACTERS",  specials);
+            section("COMMENTS",            comments);
+        }
+
+        private void section(String title, Map<String, List<Integer>> m) {
+            System.out.println(title + ":");
+            for (Map.Entry<String, List<Integer>> e : m.entrySet()) {
+                System.out.println(e.getKey() + " -> lines: " + e.getValue());
+            }
+            System.out.println();
+        }
+    }
+}
+PARSER_END(Parser)
+
+TOKEN_MGR_DECLS : {
+    void CommonTokenAction(Token t) {
+        Parser.table.add(t);
+    }
+}
+
+
+SKIP : {
+    " " | "\t" | "\n" | "\r"
+}
+
+/* line comments only. add block comments too. */
+SPECIAL_TOKEN : {
+    < COMMENT: "//" (~["\n","\r"])* >
+}
+
+/* one keyword. add the rest, each one with its own name. */
+TOKEN : {
+    < INT: "int" >
+}
+
+/* IDENTIFIER: yours, from lab 01. */
+
+/* NUMBER: yours, from lab 01. */
+
+/* STRING_LITERAL: yours, from lab 01. */
+
+/* one special character. add the rest. */
+TOKEN : {
+    < SEMICOLON: ";" >
+}
+
+/* one operator. add the rest. */
+TOKEN : {
+    < ASSIGN: "=" >
+}
+
+
+void CompilationUnit() : {}
+{
+    Declaration() <SEMICOLON> <EOF>
+}
+
+void Declaration() : {}
+{
+    Type() <IDENTIFIER> <ASSIGN> <NUMBER>
+}
+
+/* one type. add the rest. */
+void Type() : {}
+{
+    <INT>
+}
+
+/* ---- سؤال ١ ---------------------------------------------------- */
+
+
+/* ---- سؤال ٢ ---------------------------------------------------- */
+
+
+/* ---- سؤال ٣ ---------------------------------------------------- */
+
+
+/* ---- سؤال ٤ ---------------------------------------------------- */
+
+
+/* ---- سؤال ٥ ---------------------------------------------------- */
+
+
